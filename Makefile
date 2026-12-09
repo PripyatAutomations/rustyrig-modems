@@ -246,3 +246,10 @@ endif
 clean:
 	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time
 	$(MAKE) -C ft8 clean
+
+# rrpk builds every source repository through the same entry points.
+.PHONY: world deb
+world: all
+
+deb:
+	dpkg-buildpackage -us -uc -b -j$(or $(DEB_BUILD_JOBS),4)
