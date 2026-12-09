@@ -1,0 +1,19 @@
+Source: rustyrig-modems
+Section: hamradio
+Priority: optional
+Maintainer: Pripyat Automations <dangerousdevices@istabpeople.com>
+Build-Depends: debhelper-compat (= 13), make, gcc, g++, pkg-config, rustyrig-dev (>= 1.0.8)
+Standards-Version: 4.7.2
+Homepage: https://github.com/PripyatAutomations/rustyrig-modems
+
+Package: rustyrig-modems
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: multimon-ng
+Suggests: direwolf, rustyrig-modems-gpl3
+Breaks: rustyrig-modem-ft8
+Replaces: rustyrig-modem-ft8
+Description: Independent RustyRig receive-only digital modem workers
+ Worker programs for FT8/FT4, WEFAX, SSTV when separately enabled,
+ APRS, RTTY, Hell, MFSK, NAVTEX, THOR, CW and WWV time decoding.
+ Installed under /usr/libexec/rustyrig/modems.

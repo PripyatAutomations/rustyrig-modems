@@ -1,0 +1,7 @@
+rustyrig-modems (1.0.8) testing; urgency=medium
+
+  * Split receive-only modem workers into their own source and Debian package.
+  * Consume the installed rustyrig-dev SDK instead of rebuilding rustyrig-fw.
+  * Keep unlicensed upstream SSTV sources out of the redistributable package.
+
+ -- Pripyat Automations <dangerousdevices@istabpeople.com>  Tue, 08 Dec 2026 12:00:00 -0500

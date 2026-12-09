@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+export DH_VERBOSE = 1
+export WITH_SSTV = no
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) all WITH_SSTV=no
+
+override_dh_auto_test:
+	:
+
+override_dh_auto_clean:
+	$(MAKE) clean
+
+override_dh_auto_install:
+	$(MAKE) install WITH_SSTV=no DESTDIR=$(CURDIR)/debian/rustyrig-modems
