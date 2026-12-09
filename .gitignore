@@ -14,3 +14,13 @@
 *.a
 *.so
 *.d
+
+# Debian package artifacts and staging.
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/rustyrig-modems/
+/.debs/
+*.deb
+*.buildinfo
+*.changes
