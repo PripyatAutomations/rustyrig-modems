@@ -1,6 +1,6 @@
 # Receive-only FT8 worker built with the standard RustyRig modem set.
 # ft8_lib is pinned as a git submodule in ext/ft8_lib. No CMake needed.
-FT8_LIB ?= ../../ext/ft8_lib
+FT8_LIB ?= ../ext/ft8_lib
 CC ?= cc
 CFLAGS ?= -O2 -g
 CPPFLAGS += -I$(FT8_LIB)
