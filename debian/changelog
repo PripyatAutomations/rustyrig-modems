@@ -1,4 +1,4 @@
-rustyrig-modems (1.0.8) testing; urgency=medium
+rustyrig-modems (1.0.9~split1) testing; urgency=medium
 
   * Split receive-only modem workers into their own source and Debian package.
   * Consume the installed rustyrig-dev SDK instead of rebuilding rustyrig-fw.
