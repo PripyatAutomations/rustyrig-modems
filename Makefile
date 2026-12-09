@@ -20,6 +20,8 @@ LDFLAGS ?=
 LDLIBS ?= -lm
 
 FT8_LIB ?= ext/ft8_lib
+# Exact source revision previously recorded by rustyrig-fw's FT8 submodule.
+FT8_REVISION ?= 9fec6ca39886edbf96f4f5e71edc76da5074e871
 # sstv-ref is built by default as a separate, unmodified upstream checkout.
 # It has no declared redistribution license: do NOT vendor its sources.
 # Packagers must review their redistribution rights independently.
@@ -41,15 +43,17 @@ fetch:
 	if test ! -f "$(FT8_LIB)/Makefile"; then \
 		if test ! -e "$(FT8_LIB)"; then \
 			$(GIT) clone https://github.com/kgoba/ft8_lib.git "$(FT8_LIB)"; \
+			$(GIT) -C "$(FT8_LIB)" checkout --detach "$(FT8_REVISION)"; \
 		else \
 			echo "Incomplete existing FT8 source tree: $(FT8_LIB)" >&2; exit 1; \
 		fi; \
 	fi
 
-rrmodem-ft8:
+rrmodem-ft8: fetch
 	@if test ! -f "$(FT8_LIB)/Makefile"; then \
 		if test ! -e "$(FT8_LIB)"; then \
 			$(GIT) clone https://github.com/kgoba/ft8_lib.git "$(FT8_LIB)"; \
+			$(GIT) -C "$(FT8_LIB)" checkout --detach "$(FT8_REVISION)"; \
 		else \
 			echo "Incomplete existing FT8 source tree: $(FT8_LIB)" >&2; exit 1; \
 		fi; \
