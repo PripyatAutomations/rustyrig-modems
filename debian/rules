@@ -1,6 +1,9 @@
 #!/usr/bin/make -f
 export DH_VERBOSE = 1
-WITH_SSTV ?= no
+# Match the source Makefile: include the SSTV worker in local builds.
+# The external sstv-ref checkout currently declares no redistribution license;
+# distributors must secure permission before publishing binary packages.
+WITH_SSTV ?= yes
 export WITH_SSTV
 
 %:
