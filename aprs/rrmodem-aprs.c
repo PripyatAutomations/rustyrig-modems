@@ -22,7 +22,7 @@
 #include <unistd.h>
 #include <termios.h>
 #include <sys/stat.h>
-#include "kiss.h"
+#include <librustyrig/kiss.h>
 
 #define RATE_IN 16000u
 #define RATE_OUT 48000u

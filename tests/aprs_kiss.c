@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
-#include "../aprs/kiss.h"
+#include <librustyrig/kiss.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

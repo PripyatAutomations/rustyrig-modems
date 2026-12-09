@@ -113,15 +113,15 @@ rrmodem-multimon: multimon/rrmodem-multimon.c
 	@echo "[compile] $@ <= $<"
 	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" -lm $(LDLIBS)
 
-rrmodem-aprs: aprs/rrmodem-aprs.c aprs/kiss.c aprs/kiss.h
+rrmodem-aprs: aprs/rrmodem-aprs.c
 	@echo "[compile] $@ <= $<"
-	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" aprs/rrmodem-aprs.c aprs/kiss.c -lm $(LDLIBS)
+	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" aprs/rrmodem-aprs.c $(shell pkg-config --cflags --libs librustyrig) -lm $(LDLIBS)
 
 test-aprs-kiss:
 	@mkdir -p "$(BUILD_DIR)/tests"
 	@echo "[compile] $@ <= $<"
 	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 -Wall -Wextra -Werror \
-		-o "$(BUILD_DIR)/tests/aprs-kiss" tests/aprs_kiss.c aprs/kiss.c
+		-o "$(BUILD_DIR)/tests/aprs-kiss" tests/aprs_kiss.c $(shell pkg-config --cflags --libs librustyrig)
 	@"$(BUILD_DIR)/tests/aprs-kiss"
 
 test-mfsk: rrmodem-mfsk
