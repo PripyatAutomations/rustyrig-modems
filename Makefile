@@ -7,7 +7,7 @@ GIT ?= git
 CC ?= cc
 CXX ?= c++
 AR ?= ar
-EXT ?= ../ext
+EXT ?= ext
 PREFIX ?= /usr
 LIBEXECDIR ?= $(PREFIX)/libexec/rustyrig
 MODEMDIR ?= $(LIBEXECDIR)/modems
@@ -19,7 +19,7 @@ CXXFLAGS ?= -O2 -Wall -Wextra -std=c++20
 LDFLAGS ?=
 LDLIBS ?= -lm
 
-FT8_LIB ?= ../ext/ft8_lib
+FT8_LIB ?= ext/ft8_lib
 # sstv-ref is built by default as a separate, unmodified upstream checkout.
 # It has no declared redistribution license: do NOT vendor its sources.
 # Packagers must review their redistribution rights independently.
@@ -39,9 +39,7 @@ fetch:
 	@set -eu; \
 	mkdir -p "$(EXT)"; \
 	if test ! -f "$(FT8_LIB)/Makefile"; then \
-		if $(GIT) -C .. rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
-			$(GIT) -C .. submodule update --init ext/ft8_lib; \
-		elif test ! -e "$(FT8_LIB)"; then \
+		if test ! -e "$(FT8_LIB)"; then \
 			$(GIT) clone https://github.com/kgoba/ft8_lib.git "$(FT8_LIB)"; \
 		else \
 			echo "Incomplete existing FT8 source tree: $(FT8_LIB)" >&2; exit 1; \
@@ -50,9 +48,7 @@ fetch:
 
 rrmodem-ft8:
 	@if test ! -f "$(FT8_LIB)/Makefile"; then \
-		if $(GIT) -C .. rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
-			$(GIT) -C .. submodule update --init ext/ft8_lib; \
-		elif test ! -e "$(FT8_LIB)"; then \
+		if test ! -e "$(FT8_LIB)"; then \
 			$(GIT) clone https://github.com/kgoba/ft8_lib.git "$(FT8_LIB)"; \
 		else \
 			echo "Incomplete existing FT8 source tree: $(FT8_LIB)" >&2; exit 1; \
@@ -235,7 +231,7 @@ test-snr: ft8-snr
 # Optional FT8 benchmark. ft8_lib is already a git submodule in ext/.
 # The target initializes it if missing; does not reset existing checkouts.
 ft8-snr:
-	@if test ! -f "$(FT8_LIB)/Makefile"; then $(GIT) -C .. submodule update --init ext/ft8_lib; fi
+	@if test ! -f "$(FT8_LIB)/Makefile"; then $(GIT) clone https://github.com/kgoba/ft8_lib.git "$(FT8_LIB)"; fi
 	$(MAKE) -C "$(FT8_LIB)" gen_ft8 decode_ft8
 	python3 tests/ft8_snr.py --ft8-lib "$(FT8_LIB)"
 
