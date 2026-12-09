@@ -24,3 +24,14 @@
 *.deb
 *.buildinfo
 *.changes
+
+# Generated Debian and build output (keep source packaging metadata tracked).
+/debian/debhelper-build-stamp
+/debian/*.log
+/debian/*.debhelper
+/debian/tmp/
+/debian/*-dbgsym/
+*.udeb
+*.ddeb
+__pycache__/
+*.py[cod]
