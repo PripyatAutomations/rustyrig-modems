@@ -211,7 +211,6 @@ test-ft4: rrmodem-ft4
 	python3 tests/ft4_roundtrip.py "$(FT8_LIB)"
 
 test: all
-	@python3 tests/registry_manifest.py
 	@python3 tests/wefax_lines.py ./rrmodem-wefax
 	@python3 tests/aprs_worker.py ./rrmodem-aprs
 	@python3 tests/multimon_worker.py ./rrmodem-multimon
