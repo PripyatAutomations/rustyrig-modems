@@ -9,8 +9,7 @@ Homepage: https://github.com/PripyatAutomations/rustyrig-modems
 Package: rustyrig-modems
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Recommends: multimon-ng
-Suggests: direwolf, rustyrig-modems-gpl3
+Suggests: multimon-ng, direwolf, rustyrig-modems-gpl3
 Breaks: rustyrig-modem-ft8
 Replaces: rustyrig-modem-ft8
 Description: Independent RustyRig receive-only digital modem workers
