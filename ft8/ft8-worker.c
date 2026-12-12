@@ -168,8 +168,10 @@ static void read_commands(void) {
 int main(int argc, char **argv) {
    (void)argc;
    const char *name = strrchr(argv[0], '/');
+   const char *backslash = strrchr(argv[0], '\\');
+   if (backslash && (!name || backslash > name)) name = backslash;
    name = name ? name + 1 : argv[0];
-   ft4_mode = !strcmp(name, "rrmodem-ft4");
+   ft4_mode = !strcmp(name, "rrmodem-ft4") || !strcmp(name, "rrmodem-ft4.exe");
    // Process-local application scheduling offset: do not change system UTC.
    const char *offset_env = getenv("RR_DIGIMODE_OFFSET_MS");
    if (offset_env && *offset_env) {
