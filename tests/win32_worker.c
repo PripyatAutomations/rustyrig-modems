@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <errno.h>
 
 int main(int argc, char **argv) {
    if (argc != 2) { fprintf(stderr, "usage: test-modem path-to-rrmodem-cw.exe\n"); return 2; }
