@@ -32,6 +32,14 @@ SSTV_COMMON := waveform ppm wav vis color utils dsp sstv_decode
 SSTV_SOURCES := $(addprefix $(SSTV_SRC)/src/,$(addsuffix .c,$(SSTV_COMMON)))
 
 
+# A first native Win64 RX-only worker set. Build without MSYS POSIX emulation,
+# leave GPL3/external-unlicensed workers and unsupported modes out of installer.
+WIN64_WORKERS := cw rtty hell mfsk navtex thor time wefax
+.PHONY: win64
+win64:
+	+$(MAKE) $(addprefix rrmodem-,$(WIN64_WORKERS)) WITH_SSTV=no CPPFLAGS="-Iwin32 -include win32/compat.h" LDFLAGS="-mwindows" 
+	@for mode in $(WIN64_WORKERS); do test -s "rrmodem-$mode.exe" || { echo "Missing native Win64 worker: $mode" >&2; exit 1; }; done
+
 .PHONY: all test test-snr ft8-snr test-ft8 test-ft4 test-sstv test-wefax test-aprs test-aprs-kiss test-aprs-real test-multimon test-rtty test-hell test-mfsk test-navtex test-thor test-cw test-time test-ft8-clock test-sstv-recovery install clean fetch fetch-sstv
 all: fetch rrmodem-ft8 rrmodem-ft4 rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time $(SSTV_TARGET)
 # Fetch once, before any parallel compile. CMake is not used by this build.
