@@ -18,6 +18,12 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <windows.h>
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
+#endif
 #include "sstv_decode.h"
 #include "ppm.h"
 #include "martin_modes.h"
@@ -115,6 +121,41 @@ static int decode_image(const sstv_mode_t *mode, float *samples, size_t count, u
 }
 /* Create an XDG directory hierarchy without assuming ~/.local exists.
  * Refuse existing non-directory path components. */
+#ifdef _WIN32
+static int mkdir_tree(const char *path) {
+   if (!path || !((path[0] >= 'A' && path[0] <= 'Z') ||
+                  (path[0] >= 'a' && path[0] <= 'z')) ||
+       path[1] != ':' || (path[2] != '/' && path[2] != '\\')) return -1;
+   char copy[PATH_MAX];
+   if (snprintf(copy, sizeof(copy), "%s", path) >= (int)sizeof(copy)) return -1;
+   for (char *p = copy; *p; ++p)
+      if (*p == '\\') *p = '/';
+   for (char *p = copy + 3;; p++) {
+      if (*p != '/' && *p) continue;
+      char saved = *p;
+      *p = '\0';
+      DWORD attributes = GetFileAttributesA(copy);
+      if (attributes == INVALID_FILE_ATTRIBUTES) {
+         if (!CreateDirectoryA(copy, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+            return -1;
+         attributes = GetFileAttributesA(copy);
+      }
+      if (attributes == INVALID_FILE_ATTRIBUTES ||
+          !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
+          (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) return -1;
+      *p = saved;
+      if (!saved) break;
+   }
+   return 0;
+}
+static int make_dir(char *out, size_t capacity) {
+   const char *base = getenv("LOCALAPPDATA");
+   if (!base || !*base) base = getenv("APPDATA");
+   if (!base || !*base || snprintf(out, capacity, "%s/RustyRig/sstv", base) >= (int)capacity)
+      return -1;
+   return mkdir_tree(out);
+}
+#else
 static int mkdir_tree(const char *path) {
    if (!path || *path != '/') {
       return -1;
@@ -165,6 +206,7 @@ static int make_dir(char *out, size_t capacity) {
    }
    return 0;
 }
+#endif
 /* Limit each record below the existing 256-byte SOCK_SEQPACKET worker IPC
  * receive size. 32 RGB pixels = 192 hex chars plus a bounded header. */
 static void publish_rows(const sstv_mode_t *mode, const unsigned char *image, unsigned long id, unsigned first, unsigned end) {
@@ -266,11 +308,13 @@ static void abort_picture(const sstv_mode_t **active, unsigned char **image, siz
    *emitted = 0;
 }
 static uint64_t monotonic_milliseconds(void) {
+#ifdef _WIN32
+   return (uint64_t)GetTickCount64();
+#else
    struct timespec now;
-   if (clock_gettime(CLOCK_MONOTONIC, &now) < 0) {
-      return 0;
-   }
+   if (clock_gettime(CLOCK_MONOTONIC, &now) < 0) return 0;
    return (uint64_t)now.tv_sec * 1000u + (uint64_t)now.tv_nsec / 1000000u;
+#endif
 }
 static void keep_search_tail(float *buffer, size_t *length) {
    size_t keep = *length > SEARCH_KEEP ? SEARCH_KEEP : *length;
