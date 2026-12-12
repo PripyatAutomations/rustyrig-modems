@@ -36,7 +36,7 @@ SSTV_SOURCES := $(addprefix $(SSTV_SRC)/src/,$(addsuffix .c,$(SSTV_COMMON)))
 # leave GPL3/external-unlicensed workers and unsupported modes out of installer.
 WIN64_WORKERS := cw rtty hell mfsk navtex thor time wefax
 .PHONY: win64 win64-sstv
-win64:
+win64: fetch
 	+$(MAKE) $(addprefix rrmodem-,$(WIN64_WORKERS)) WITH_SSTV=no CPPFLAGS="-Iwin32 -include win32/compat.h" LDFLAGS="-mwindows"
 	+$(MAKE) -C ft8 win64 FT8_LIB="$(abspath $(FT8_LIB))" CPPFLAGS="-I$(abspath win32) -include $(abspath win32/compat.h)"
 	@cp -f ft8/rrmodem-ft8.exe ft8/rrmodem-ft4.exe .
