@@ -3,7 +3,7 @@
 FT8_LIB ?= ../ext/ft8_lib
 CC ?= cc
 CFLAGS ?= -O2 -g
-CPPFLAGS += -I$(FT8_LIB)
+override CPPFLAGS += -I$(FT8_LIB)
 LIBS = $(FT8_LIB)/libft8.a $(FT8_LIB)/.build/fft/kiss_fft.o $(FT8_LIB)/.build/fft/kiss_fftr.o -lm
 
 .PHONY: all clean ft8-upstream
