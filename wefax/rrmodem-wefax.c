@@ -20,6 +20,12 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef _WIN32
+#include <windows.h>
+#ifndef PATH_MAX
+#define PATH_MAX 4096
+#endif
+#endif
 
 #define RATE 16000
 #define MAX_LINES 1200
@@ -27,6 +33,43 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+#ifdef _WIN32
+static int mkdir_tree(const char *path) {
+   if (!path || !((path[0] >= 'A' && path[0] <= 'Z') ||
+                  (path[0] >= 'a' && path[0] <= 'z')) || path[1] != ':' ||
+       (path[2] != '/' && path[2] != '\\')) return -1;
+   char copy[PATH_MAX];
+   if (snprintf(copy, sizeof(copy), "%s", path) >= (int)sizeof(copy)) return -1;
+   for (char *p = copy; *p; ++p)
+      if (*p == '\\') *p = '/';
+   for (char *p = copy + 3;; p++) {
+      if (*p != '/' && *p) continue;
+      char saved = *p;
+      *p = 0;
+      DWORD attributes = GetFileAttributesA(copy);
+      if (attributes == INVALID_FILE_ATTRIBUTES) {
+         if (!CreateDirectoryA(copy, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+            return -1;
+         attributes = GetFileAttributesA(copy);
+      }
+      if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
+          (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) return -1;
+      *p = saved;
+      if (!saved) break;
+   }
+   return 0;
+}
+static int image_directory(char *path, size_t size) {
+   const char *base = getenv("LOCALAPPDATA");
+   if (!base || !*base) base = getenv("APPDATA");
+   if (!base || !*base || snprintf(path, size, "%s/RustyRig/wefax", base) >= (int)size)
+      return -1;
+   if (mkdir_tree(path) < 0) return -1;
+   DWORD attributes = GetFileAttributesA(path);
+   return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) &&
+          !(attributes & FILE_ATTRIBUTE_REPARSE_POINT) ? 0 : -1;
+}
+#else
 static int mkdir_tree(const char *path) {
    if (!path || *path != '/') {
       return -1;
@@ -79,6 +122,7 @@ static int image_directory(char *path, size_t size) {
    struct stat st;
    return lstat(path, &st) == 0 && S_ISDIR(st.st_mode) && st.st_uid == geteuid() && !(st.st_mode & 077) ? 0 : -1;
 }
+#endif
 /* Keep one PGM backing file per chart. Each scan line is written in place
  * and announced via the usual worker stdout / modem.decode pipeline. The
  * output is prefilled white so its PGM header stays valid while receiving. */
