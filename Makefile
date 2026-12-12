@@ -35,10 +35,19 @@ SSTV_SOURCES := $(addprefix $(SSTV_SRC)/src/,$(addsuffix .c,$(SSTV_COMMON)))
 # A first native Win64 RX-only worker set. Build without MSYS POSIX emulation,
 # leave GPL3/external-unlicensed workers and unsupported modes out of installer.
 WIN64_WORKERS := cw rtty hell mfsk navtex thor time wefax
-.PHONY: win64
+.PHONY: win64 win64-sstv
 win64:
-	+$(MAKE) $(addprefix rrmodem-,$(WIN64_WORKERS)) WITH_SSTV=no CPPFLAGS="-Iwin32 -include win32/compat.h" LDFLAGS="-mwindows" 
-	@for mode in $(WIN64_WORKERS); do test -s "rrmodem-$mode.exe" || { echo "Missing native Win64 worker: $mode" >&2; exit 1; }; done
+	+$(MAKE) $(addprefix rrmodem-,$(WIN64_WORKERS)) WITH_SSTV=no CPPFLAGS="-Iwin32 -include win32/compat.h" LDFLAGS="-mwindows"
+	+$(MAKE) -C ft8 win64 FT8_LIB="$(abspath $(FT8_LIB))" CPPFLAGS="-I$(abspath win32) -include $(abspath win32/compat.h)"
+	@cp -f ft8/rrmodem-ft8.exe ft8/rrmodem-ft4.exe .
+	@for mode in $(WIN64_WORKERS) ft8 ft4; do test -s "rrmodem-$$mode.exe" || { echo "Missing native Win64 worker: $$mode" >&2; exit 1; }; done
+
+# Optional local-only SSTV build from an operator-supplied source checkout.
+# Redistribution of external sstv-ref requires an explicit license grant.
+win64-sstv:
+	@test -f "$(SSTV_SRC)/src/sstv_decode.h" || { echo "Provide sstv-ref checkout as SSTV_SRC" >&2; exit 1; }
+	+$(MAKE) rrmodem-sstv WITH_SSTV=yes CPPFLAGS="-Iwin32 -include win32/compat.h" LDFLAGS="-mwindows" SSTV_SRC="$(SSTV_SRC)"
+	@test -s rrmodem-sstv.exe
 
 .PHONY: all test test-snr ft8-snr test-ft8 test-ft4 test-sstv test-wefax test-aprs test-aprs-kiss test-aprs-real test-multimon test-rtty test-hell test-mfsk test-navtex test-thor test-cw test-time test-ft8-clock test-sstv-recovery install clean fetch fetch-sstv
 all: fetch rrmodem-ft8 rrmodem-ft4 rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time $(SSTV_TARGET)
