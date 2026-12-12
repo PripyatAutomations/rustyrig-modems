@@ -12,6 +12,7 @@ struct pollfd { int fd; short events, revents; };
 #define POLLOUT 0x0004
 #define POLLERR 0x0008
 #define POLLHUP 0x0010
+#define POLLNVAL 0x0020
 static inline int rrmodem_pipe_poll(struct pollfd *fds, nfds_t count, int timeout_ms) {
    DWORD started = GetTickCount();
    for (;;) {
