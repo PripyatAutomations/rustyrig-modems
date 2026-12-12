@@ -23,6 +23,15 @@ rrmodem-ft8: ft8-worker.c slot-time.h ft8-upstream
 	@echo "[compile] ft8-worker.c => $@"
 	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -o $@ ft8-worker.c $(LIBS)
 
+# Native UCRT64 executables; keep Win64 products distinct from the
+# POSIX binaries so neither build confuses the other's artifact names.
+# Caller supplies -Iwin32 -include win32/compat.h in CPPFLAGS.
+.PHONY: win64
+win64: ft8-upstream
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=c11 -Wall -Wextra -mwindows -o rrmodem-ft8.exe ft8-worker.c $(LIBS)
+	cp -f rrmodem-ft8.exe rrmodem-ft4.exe
+	@test -s rrmodem-ft8.exe && test -s rrmodem-ft4.exe
+
 # One binary, two identities chosen by argv[0]; no duplicate upstream builds.
 rrmodem-ft4: rrmodem-ft8
 	cp -f rrmodem-ft8 rrmodem-ft4
