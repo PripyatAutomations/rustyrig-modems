@@ -16,7 +16,7 @@ FT8_STAMP := $(FT8_LIB)/.build/.rustyrig-serialized-v1
 
 ft8-upstream:
 	@test -f "$(FT8_LIB)/Makefile" || { echo "Missing ft8_lib; run git submodule update --init ext/ft8_lib"; exit 1; }
-	+$(MAKE) -C "$(FT8_LIB)" $(if $(wildcard $(FT8_STAMP)),,-B) $(FT8_TARGETS)
+	+$(MAKE) -C "$(FT8_LIB)" $(if $(wildcard $(FT8_STAMP)),,-B) $(FT8_TARGETS) $(if $(filter UCRT64,$(MSYSTEM)),CFLAGS="-O3 -I. -include $(abspath ../win32/ft8-compat.h)",)
 	@touch "$(FT8_STAMP)"
 
 rrmodem-ft8: ft8-worker.c slot-time.h ft8-upstream
