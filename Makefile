@@ -50,6 +50,16 @@ win64: fetch
 	@cp -f ft8/rrmodem-ft8.exe ft8/rrmodem-ft4.exe .
 	@for mode in $(WIN64_WORKERS) ft8 ft4; do test -s "rrmodem-$$mode.exe" || { echo "Missing native Win64 worker: $$mode" >&2; exit 1; }; done
 
+# Native macOS standalone C decoders. External third-party runtimes,
+# unverified upstream builds and platform-specific FT8/APRS are opt-in
+# follow-ups rather than falsely claiming a complete Darwin port.
+MACOS_WORKERS := cw rtty hell mfsk navtex thor time wefax
+.PHONY: macos macos-install
+macos:
+	+$(MAKE) $(addprefix rrmodem-,$(MACOS_WORKERS)) CC=clang WITH_SSTV=no
+macos-install: macos
+	+$(MAKE) install CC=clang WITH_SSTV=no RR_MODEM_WORKERS="$(MACOS_WORKERS)"
+
 # Optional local-only SSTV build from an operator-supplied source checkout.
 # Redistribution of external sstv-ref requires an explicit license grant.
 win64-sstv:
