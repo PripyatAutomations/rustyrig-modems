@@ -5,7 +5,7 @@
 #include <rrclient/modem.capabilities.h>
 
 int main(void) {
-   assert(rr_modem_descriptor_count() == 24);
+   assert(rr_modem_descriptor_count() == 27);
    for (size_t i = 0; i < rr_modem_descriptor_count(); i++) {
       const rr_modem_descriptor_t *d = rr_modem_descriptor_at(i);
       assert(d && d->engine && *d->engine && d->executable);
@@ -70,6 +70,12 @@ int main(void) {
    assert(rr_modem_has_cap("cw", RR_MODEM_CAP_RX));
    assert(rr_modem_has_cap("cw", RR_MODEM_CAP_NATIVE_PCM));
    assert(!rr_modem_has_cap("cw", RR_MODEM_CAP_TX_AUDIO));
+   for (size_t i=0;i<3;i++) {
+      const char *engine=(const char *[]){"modem73","mercury","data2g"}[i];
+      assert(rr_modem_has_cap(engine,RR_MODEM_CAP_RX));
+      assert(rr_modem_has_cap(engine,RR_MODEM_CAP_PACKET));
+      assert(!rr_modem_has_cap(engine,RR_MODEM_CAP_TX_AUDIO));
+   }
    assert(rr_modem_has_cap("thor", RR_MODEM_CAP_RX));
    assert(rr_modem_has_cap("thor", RR_MODEM_CAP_NATIVE_PCM));
    assert(!rr_modem_has_cap("thor", RR_MODEM_CAP_TX_AUDIO));
