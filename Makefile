@@ -31,7 +31,7 @@ SSTV_SRC ?= $(EXT)/sstv-ref
 # TX remains strictly default-denied by the host, independent of this list.
 RR_MODEM_WORKERS ?= ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time $(if $(filter yes true 1,$(WITH_SSTV)),sstv,)
 RR_MODEM_WORKERS := $(strip $(RR_MODEM_WORKERS))
-RR_MODEM_VALID := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv fmlink acars hfdl vdl2
+RR_MODEM_VALID := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv acars hfdl vdl2
 ifneq ($(strip $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS))),)
 $(error Unknown modem worker(s): $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS)))
 endif
@@ -160,10 +160,6 @@ rrmodem-hfdl rrmodem-vdl2: iq/rrmodem-iq.c
 rrmodem-acars: acars/rrmodem-acars.c
 	@echo "[compile] $@ <= $< (native C, external acarsdec)"
 	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
-
-rrmodem-fmlink: fmlink/rrmodem-fmlink.py
-	cp "$<" "$@"
-	chmod 0755 "$@"
 
 rrmodem-aprs: aprs/rrmodem-aprs.c
 	@echo "[compile] $@ <= $<"
@@ -301,7 +297,7 @@ install: all
 	done
 
 clean:
-	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time rrmodem-fmlink rrmodem-acars rrmodem-hfdl rrmodem-vdl2
+	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time rrmodem-acars rrmodem-hfdl rrmodem-vdl2
 	$(MAKE) -C ft8 clean
 
 # rrpk builds every source repository through the same entry points.
