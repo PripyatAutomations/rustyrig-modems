@@ -1,0 +1,19 @@
+name: Multimon decode groups (no packages)
+on:
+  pull_request:
+    paths: ['multimon/**', 'tests/multimon_worker.py', 'Makefile', '.github/workflows/multimon-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  multimon:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build just the Multimon adapter
+        run: make rrmodem-multimon WITH_SSTV=no
+      - name: Test all three PCM rates and grouped demodulators with mocked multimon-ng
+        run: python3 tests/multimon_worker.py ./rrmodem-multimon

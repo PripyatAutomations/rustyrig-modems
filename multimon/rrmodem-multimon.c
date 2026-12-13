@@ -42,6 +42,21 @@ static int selected(const char *requested, const char **out) {
       out[2] = "POCSAG2400";
       return 3;
    }
+   if (!strcmp(requested, "PAGERS")) {
+      static const char *const group[] = {
+         "POCSAG512", "POCSAG1200", "POCSAG2400", "FLEX", "FLEX_NEXT"
+      };
+      for (size_t i = 0; i < sizeof(group)/sizeof(*group); i++) out[i] = group[i];
+      return (int)(sizeof(group)/sizeof(*group));
+   }
+   if (!strcmp(requested, "PACKET")) {
+      static const char *const group[] = {
+         "AFSK1200", "AFSK2400", "AFSK2400_2", "AFSK2400_3",
+         "HAPN4800", "UFSK1200"
+      };
+      for (size_t i = 0; i < sizeof(group)/sizeof(*group); i++) out[i] = group[i];
+      return (int)(sizeof(group)/sizeof(*group));
+   }
    if (!strcmp(requested, "TONES")) {
       out[0] = "DTMF";
       out[1] = "ZVEI1";
@@ -231,7 +246,7 @@ int main(int argc, char **argv) {
    const char *names[MM_MAX_DEMODS] = {0};
    int count = requested ? selected(requested, names) : 0;
    if (count < 1) {
-      fprintf(stderr, "Usage: rrmodem-multimon DTMF|EAS|POCSAG|POCSAG1200|FLEX|TONES|... [16000|44100|48000] (RX only)\n");
+      fprintf(stderr, "Usage: rrmodem-multimon DTMF|EAS|PAGERS|PACKET|POCSAG|POCSAG1200|FLEX|TONES|... [16000|44100|48000] (RX only)\n");
       return 2;
    }
    signal(SIGPIPE, SIG_IGN);
