@@ -3,6 +3,7 @@
 Requires RR_FMLINK_PATH to point at the pinned optional MIT checkout.
 """
 import importlib.util
+from importlib.machinery import SourceFileLoader
 import os
 from pathlib import Path
 import subprocess
@@ -15,7 +16,7 @@ import fmlink_link as link
 import fmlink_radio as radio
 
 worker = Path(sys.argv[1]).resolve()
-spec = importlib.util.spec_from_file_location("rustyrig_fmlink", worker)
+spec = importlib.util.spec_from_loader("rustyrig_fmlink", SourceFileLoader("rustyrig_fmlink", str(worker)))
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 frame = kiss.ax25_ui_frame("N0CALL", "CQ", b"RR FMLINK RX TEST")
