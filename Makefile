@@ -266,11 +266,11 @@ ft8-snr:
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
 	@set -e; for worker in $(RR_MODEM_WORKERS); do \
-	  case "$worker" in \
-	    ft8|ft4) source="ft8/rrmodem-$worker" ;; \
-	    *) source="rrmodem-$worker" ;; \
+	  case "$$worker" in \
+	    ft8|ft4) source="ft8/rrmodem-$$worker" ;; \
+	    *) source="rrmodem-$$worker" ;; \
 	  esac; \
-	  install -m 0755 "$source" "$(DESTDIR)$(MODEMDIR)/"; \
+	  install -m 0755 "$$source" "$(DESTDIR)$(MODEMDIR)/"; \
 	done
 
 clean:
