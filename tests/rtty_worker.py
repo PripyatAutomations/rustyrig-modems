@@ -116,6 +116,7 @@ for args in (
 modes = [
     ("45", 45.45454545454545, 170),
     ("50", 50., 170), ("75", 75., 170), ("100", 100., 170),
+    ("110", 110., 170), ("150", 150., 170),
     ("45R", 45.45454545454545, 170),
     ("45-425", 45.45454545454545, 425),
     ("75-850R", 75., 850),
@@ -180,4 +181,4 @@ if generator_file is not None:
             pcm = wav.readframes(wav.getnframes())
         assert decode(pcm, "45A", 16000) == "CQ CQ DE RUSTYRIG TEST 599 K1ABC"
 
-print("PASS: RTTY ITA2 45.45/50/75/100 baud, shifts, reverse, 16/44.1/48k, 55 Hz auto-acquisition, noisy WAV and RX-only")
+print("PASS: RTTY ITA2 45.45/50/75/100/110/150 baud, shifts, reverse, 16/44.1/48k, 55 Hz auto-acquisition, noisy WAV and RX-only")
