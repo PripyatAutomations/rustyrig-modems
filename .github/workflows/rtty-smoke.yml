@@ -1,0 +1,19 @@
+name: RTTY decoder regression (no packages)
+on:
+  pull_request:
+    paths: ['rtty/**', 'tests/rtty_worker.py', 'Makefile', '.github/workflows/rtty-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rtty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build only standalone RTTY worker
+        run: make rrmodem-rtty WITH_SSTV=no
+      - name: Run multi-rate noisy PCM RTTY regression
+        run: python3 tests/rtty_worker.py ./rrmodem-rtty
