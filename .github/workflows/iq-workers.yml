@@ -1,0 +1,19 @@
+name: HFDL and VDL2 IQ adapter smoke
+on:
+  pull_request:
+    paths: ['iq/**', 'tests/iq_worker.py', '.github/workflows/iq-workers.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iq:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: IQ worker args and mock demodulators
+        run: |
+          python3 -m py_compile iq/rrmodem-iq.py
+          python3 tests/iq_worker.py iq/rrmodem-iq.py

@@ -17,6 +17,14 @@ endif
 ifeq ($(filter sstv,$(RR_MODEM_WORKERS)),)
 WITH_SSTV := no
 endif
+# IQ backend workers are never implicitly built, even when another build
+# profile is present. They require explicit selection and an external demod.
+ifneq ($(filter pkg.rustyrig.modem.hfdl,$(DEB_BUILD_PROFILES)),)
+RR_MODEM_WORKERS += hfdl
+endif
+ifneq ($(filter pkg.rustyrig.modem.vdl2,$(DEB_BUILD_PROFILES)),)
+RR_MODEM_WORKERS += vdl2
+endif
 export RR_MODEM_WORKERS
 # Experimental-TX profile intentionally grants no permission. Actual TX
 # remains unavailable unless runtime authorization + PTT echo gates pass.
