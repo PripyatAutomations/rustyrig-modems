@@ -8,14 +8,22 @@ export WITH_SSTV
 
 # rrpk forwards package build profiles through DEB_BUILD_PROFILES. Keep
 # upstream default when no selection profiles are supplied.
-MODEM_CATALOG := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv fmlink acars hfdl vdl2
+MODEM_CATALOG := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv fmlink acars
 ifneq ($(filter pkg.rustyrig.modem.no-%,$(DEB_BUILD_PROFILES)),)
 RR_MODEM_WORKERS := $(foreach modem,$(MODEM_CATALOG),$(if $(filter pkg.rustyrig.modem.no-$(modem),$(DEB_BUILD_PROFILES)),,$(modem)))
 else
-RR_MODEM_WORKERS := $(filter-out fmlink acars hfdl vdl2,$(MODEM_CATALOG))
+RR_MODEM_WORKERS := $(filter-out fmlink acars,$(MODEM_CATALOG))
 endif
 ifeq ($(filter sstv,$(RR_MODEM_WORKERS)),)
 WITH_SSTV := no
+endif
+# IQ backend workers are never implicitly built, even when another build
+# profile is present. They require explicit selection and an external demod.
+ifneq ($(filter pkg.rustyrig.modem.hfdl,$(DEB_BUILD_PROFILES)),)
+RR_MODEM_WORKERS += hfdl
+endif
+ifneq ($(filter pkg.rustyrig.modem.vdl2,$(DEB_BUILD_PROFILES)),)
+RR_MODEM_WORKERS += vdl2
 endif
 export RR_MODEM_WORKERS
 # Experimental-TX profile intentionally grants no permission. Actual TX
