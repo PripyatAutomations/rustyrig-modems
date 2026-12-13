@@ -149,9 +149,9 @@ rrmodem-vdl2: iq/rrmodem-iq.py
 	cp "$<" "$@"
 	chmod 0755 "$@"
 
-rrmodem-acars: acars/rrmodem-acars.py
-	cp "$<" "$@"
-	chmod 0755 "$@"
+rrmodem-acars: acars/rrmodem-acars.c
+	@echo "[compile] $@ <= $< (native C, external acarsdec)"
+	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
 rrmodem-fmlink: fmlink/rrmodem-fmlink.py
 	cp "$<" "$@"
