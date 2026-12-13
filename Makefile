@@ -27,7 +27,15 @@ FT8_REVISION ?= 9fec6ca39886edbf96f4f5e71edc76da5074e871
 # Packagers must review their redistribution rights independently.
 WITH_SSTV ?= yes
 SSTV_SRC ?= $(EXT)/sstv-ref
-SSTV_TARGET := $(if $(filter yes true 1,$(WITH_SSTV)),rrmodem-sstv,)
+# Worker selection supplied by rrpk or packagers; default preserves upstream builds.
+# TX remains strictly default-denied by the host, independent of this list.
+RR_MODEM_WORKERS ?= ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time $(if $(filter yes true 1,$(WITH_SSTV)),sstv,)
+RR_MODEM_WORKERS := $(strip $(RR_MODEM_WORKERS))
+RR_MODEM_VALID := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv
+ifneq ($(strip $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS))),)
+$(error Unknown modem worker(s): $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS)))
+endif
+SSTV_TARGET := $(if $(filter sstv,$(RR_MODEM_WORKERS)),rrmodem-sstv,)
 SSTV_COMMON := waveform ppm wav vis color utils dsp sstv_decode
 SSTV_SOURCES := $(addprefix $(SSTV_SRC)/src/,$(addsuffix .c,$(SSTV_COMMON)))
 
@@ -50,7 +58,7 @@ win64-sstv:
 	@test -s rrmodem-sstv.exe
 
 .PHONY: all test test-snr ft8-snr test-ft8 test-ft4 test-sstv test-wefax test-aprs test-aprs-kiss test-aprs-real test-multimon test-rtty test-hell test-mfsk test-navtex test-thor test-cw test-time test-ft8-clock test-sstv-recovery install clean fetch fetch-sstv
-all: fetch rrmodem-ft8 rrmodem-ft4 rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time $(SSTV_TARGET)
+all: $(addprefix rrmodem-,$(filter-out sstv,$(RR_MODEM_WORKERS))) $(SSTV_TARGET)
 # Fetch once, before any parallel compile. CMake is not used by this build.
 # Preserve existing files and user modifications; restore only *missing*
 # files when the checkout's own HEAD tracks them.
@@ -257,11 +265,13 @@ ft8-snr:
 
 install: all
 	install -d "$(DESTDIR)$(MODEMDIR)"
-	install -m 0755 ft8/rrmodem-ft8 ft8/rrmodem-ft4 "$(DESTDIR)$(MODEMDIR)/"
-	install -m 0755 rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time "$(DESTDIR)$(MODEMDIR)/"
-ifneq ($(SSTV_TARGET),)
-	install -m 0755 rrmodem-sstv "$(DESTDIR)$(MODEMDIR)/"
-endif
+	@set -e; for worker in $(RR_MODEM_WORKERS); do \
+	  case "$worker" in \
+	    ft8|ft4) source="ft8/rrmodem-$worker" ;; \
+	    *) source="rrmodem-$worker" ;; \
+	  esac; \
+	  install -m 0755 "$source" "$(DESTDIR)$(MODEMDIR)/"; \
+	done
 
 clean:
 	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time
