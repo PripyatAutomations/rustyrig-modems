@@ -27,24 +27,21 @@ with tempfile.TemporaryDirectory() as tmp:
     env = dict(os.environ, PATH=str(root)+os.pathsep+os.environ.get("PATH", ""),
                ACARS_PCM=str(data_path))
     for args in ([], ["16000"], ["48000", "TX"], ["--radio"]):
-        p = subprocess.run([sys.executable, str(worker), *args], env=env,
+        p = subprocess.run([str(worker), *args], env=env,
                            capture_output=True, timeout=4)
         assert p.returncode != 0, args
-    rd, wr = os.pipe()
-    def map_fd4():
-        if rd != 4:
-            os.dup2(rd, 4)
-    proc = subprocess.Popen([sys.executable, str(worker), "48000"], env=env,
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, preexec_fn=map_fd4,
-                            close_fds=False)
-    os.close(rd)
+    # Reserve FD4 using shell redirection. The test Python interpreter
+    # never runs as a modem: the actual worker executable is native C.
+    proc = subprocess.Popen(["/bin/sh", "-c", 'exec 4<&0; exec "$@"', "sh",
+                             str(worker), "48000"], env=env,
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE)
     pcm = b"\x00\x20\xff\x7f\x11\x01\xfe\x00" * 18000
     try:
         for i in range(0, len(pcm), 1307):
-            os.write(wr, pcm[i:i+1307])
-        os.close(wr)
-        wr = -1
+            proc.stdin.write(pcm[i:i+1307])
+        proc.stdin.close()
+        proc.stdin = None
         out, err = proc.communicate(timeout=10)
         assert proc.returncode == 0, err
         assert data_path.read_bytes() == pcm
@@ -54,6 +51,5 @@ with tempfile.TemporaryDirectory() as tmp:
         assert "TEST ACARS" in messages[0]["text"]
         assert "HELLO" in messages[1]["text"]
     finally:
-        if wr >= 0: os.close(wr)
         if proc.poll() is None: proc.kill(); proc.wait()
 print("PASS: ACARS bounded JSON RX events, native 48k FD4 streaming, TX absent")
