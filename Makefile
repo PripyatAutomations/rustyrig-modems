@@ -31,7 +31,7 @@ SSTV_SRC ?= $(EXT)/sstv-ref
 # TX remains strictly default-denied by the host, independent of this list.
 RR_MODEM_WORKERS ?= ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time $(if $(filter yes true 1,$(WITH_SSTV)),sstv,)
 RR_MODEM_WORKERS := $(strip $(RR_MODEM_WORKERS))
-RR_MODEM_VALID := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv fmlink acars
+RR_MODEM_VALID := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv fmlink acars hfdl vdl2
 ifneq ($(strip $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS))),)
 $(error Unknown modem worker(s): $(filter-out $(RR_MODEM_VALID),$(RR_MODEM_WORKERS)))
 endif
@@ -140,6 +140,15 @@ rrmodem-multimon: multimon/rrmodem-multimon.c
 
 # FMlink is optional and never fetched while building. RX needs upstream's
 # MIT-licensed Python modules, NumPy and SciPy at *runtime*.
+# IQ workers use a distinct FD6 complex-sample route. No audio resampling.
+rrmodem-hfdl: iq/rrmodem-iq.py
+	cp "$<" "$@"
+	chmod 0755 "$@"
+
+rrmodem-vdl2: iq/rrmodem-iq.py
+	cp "$<" "$@"
+	chmod 0755 "$@"
+
 rrmodem-acars: acars/rrmodem-acars.py
 	cp "$<" "$@"
 	chmod 0755 "$@"
@@ -284,7 +293,7 @@ install: all
 	done
 
 clean:
-	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time rrmodem-fmlink rrmodem-acars
+	rm -rf "$(BUILD_DIR)" rrmodem-sstv rrmodem-wefax rrmodem-aprs rrmodem-multimon rrmodem-rtty rrmodem-hell rrmodem-mfsk rrmodem-navtex rrmodem-thor rrmodem-cw rrmodem-time rrmodem-fmlink rrmodem-acars rrmodem-hfdl rrmodem-vdl2
 	$(MAKE) -C ft8 clean
 
 # rrpk builds every source repository through the same entry points.
