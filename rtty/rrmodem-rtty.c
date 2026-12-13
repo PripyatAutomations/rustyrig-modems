@@ -2,7 +2,7 @@
 /* Receive-only RTTY/ITA2 Baudot decoder. FD4: mono S16LE 16/44.1/48k PCM.
  * FD1: newline-delimited JSON decode records. No TX, PTT, or rig access.
  * Default: 45.45 baud, 170 Hz shift, 2125 Hz mark, 2295 Hz space.
- * Usage: rrmodem-rtty [45|50|75|100][-425|-850][R][A] [mark Hz] [PCM rate]
+ * Usage: rrmodem-rtty [45|50|75|100|110|150][-425|-850][R][A] [mark Hz] [PCM rate]
  * Suffix A: bounded initial carrier acquisition (+/-75 Hz), RX-only.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -65,6 +65,12 @@ static bool parse_mode(const char *s, double *baud, unsigned *shift, bool *rever
    } else if (!strncmp(s, "100", 3)) {
       *baud = 100.;
       n = 3;
+    } else if (!strncmp(s, "110", 3)) {
+       *baud = 110.;
+       n = 3;
+    } else if (!strncmp(s, "150", 3)) {
+       *baud = 150.;
+       n = 3;
    } else {
       return false;
    }
