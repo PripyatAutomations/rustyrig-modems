@@ -1,0 +1,19 @@
+name: ACARS stdin adapter (no external decoder downloads)
+on:
+  pull_request:
+    paths: ['acars/**', 'tests/acars_worker.py', 'Makefile', 'debian/rules', '.github/workflows/acars-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acars:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build opt-in ACARS adapter
+        run: make rrmodem-acars WITH_SSTV=no
+      - name: Validate byte-for-byte PCM feed and bounded events against mock
+        run: python3 tests/acars_worker.py ./rrmodem-acars
