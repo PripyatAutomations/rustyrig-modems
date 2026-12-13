@@ -1,0 +1,29 @@
+name: FMlink optional worker RX and offline TX (no packages)
+on:
+  pull_request:
+    paths: ['fmlink/**', 'tests/fmlink_worker.py', 'Makefile', 'debian/rules', '.github/workflows/fmlink-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fmlink:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install optional DSP dependencies (only in this job)
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-numpy python3-scipy
+      - name: Fetch pinned MIT FMlink upstream only for its integration test
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/md-thomas/fmlink.git "$RUNNER_TEMP/fmlink"
+          git -C "$RUNNER_TEMP/fmlink" checkout --detach dc8c851a4a51e95e062f9650b2bc7e26194c982a
+      - name: Build only optional worker and compile Python
+        run: |
+          make rrmodem-fmlink WITH_SSTV=no
+          python3 -m py_compile fmlink/rrmodem-fmlink.py
+      - name: Real FEC/audio/AX25 loopback and FD4-to-KISS
+        env:
+          RR_FMLINK_PATH: ${{ runner.temp }}/fmlink
+        run: python3 tests/fmlink_worker.py ./rrmodem-fmlink
