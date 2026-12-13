@@ -31,7 +31,9 @@ with tempfile.TemporaryDirectory() as tmp:
     )
     mock.chmod(0o755)
     for mode, demods in (("DTMF", "DTMF"),
-                         ("POCSAG", "POCSAG512,POCSAG1200,POCSAG2400")):
+                         ("POCSAG", "POCSAG512,POCSAG1200,POCSAG2400"),
+                         ("PAGERS", "POCSAG512,POCSAG1200,POCSAG2400,FLEX,FLEX_NEXT"),
+                         ("PACKET", "AFSK1200,AFSK2400,AFSK2400_2,AFSK2400_3,HAPN4800,UFSK1200")):
         for rate in (16000, 44100, 48000):
             rd, wr = os.pipe()
             target = root / ("pcm-" + mode + "-" + str(rate))
@@ -65,4 +67,4 @@ with tempfile.TemporaryDirectory() as tmp:
             finally:
                 if wr>=0:os.close(wr)
                 if proc.poll() is None:proc.kill();proc.wait()
-print("PASS: multimon RX-only worker 16/44.1/48k to 22050 Hz, JSON events")
+print("PASS: multimon POCSAG/PAGERS/PACKET RX-only groups at 16/44.1/48k to 22050 Hz, JSON events")
