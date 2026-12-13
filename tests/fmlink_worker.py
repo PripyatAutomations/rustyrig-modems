@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+sys.path.insert(0, os.environ["RR_FMLINK_PATH"])
 import numpy as np
 import fmlink_audio as audio
 import fmlink_fec as fec
