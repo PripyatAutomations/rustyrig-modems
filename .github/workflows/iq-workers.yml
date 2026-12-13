@@ -13,7 +13,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: IQ worker args and mock demodulators
+      - name: Build native IQ adapters (no Python runtime or build helpers)
+        run: make rrmodem-hfdl rrmodem-vdl2 WITH_SSTV=no CFLAGS="-O2 -Wall -Wextra -Werror"
+      - name: IQ worker CLI, FD6 fidelity and mock external demodulators
         run: |
-          python3 -m py_compile iq/rrmodem-iq.py
-          python3 tests/iq_worker.py iq/rrmodem-iq.py
+          python3 tests/iq_worker.py ./rrmodem-hfdl
+          python3 tests/iq_worker.py ./rrmodem-vdl2
