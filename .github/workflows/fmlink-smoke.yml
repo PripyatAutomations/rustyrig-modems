@@ -1,7 +1,7 @@
 name: FMlink optional worker RX and offline TX (no packages)
 on:
   pull_request:
-    paths: ['fmlink/**', 'tests/fmlink_worker.py', 'Makefile', 'debian/rules', '.github/workflows/fmlink-smoke.yml']
+    paths: ['fmlink/**', 'tests/fmlink_worker.py', '.github/workflows/fmlink-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
