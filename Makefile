@@ -53,7 +53,7 @@ win64: fetch
 # Native macOS standalone C decoders. External third-party runtimes,
 # unverified upstream builds and platform-specific FT8/APRS are opt-in
 # follow-ups rather than falsely claiming a complete Darwin port.
-MACOS_WORKERS := cw rtty hell mfsk navtex thor time wefax
+MACOS_WORKERS ?= cw rtty hell mfsk navtex thor time wefax
 .PHONY: macos macos-install
 macos:
 	+$(MAKE) $(addprefix rrmodem-,$(MACOS_WORKERS)) CC=clang WITH_SSTV=no
