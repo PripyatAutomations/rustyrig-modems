@@ -49,7 +49,7 @@ for args in (["0", "16000"], ["4", "48000"], ["5", "48000"]):
     assert p.returncode != 0, (args, p.stderr)
 
 # FD4 binary PCM in / FD1 binary KISS out, with intentionally odd chunks.
-pcm = mod.encode_ax25(frame, 3)
+pcm = mod.encode_ax25(frame, 3) + bytes(2 * mod.AUDIO_RATE)
 read_fd, write_fd = os.pipe()
 def bind_fd4():
     if read_fd != 4:
@@ -66,7 +66,7 @@ try:
     out, err = proc.communicate(timeout=35)
     assert proc.returncode == 0, err.decode(errors="replace")
     packets = kiss.Decoder().feed(out)
-    assert len(packets) == 1 and packets[0] == (0, kiss.CMD_DATA, frame), packets
+    assert len(packets) == 1 and packets[0] == (0, kiss.CMD_DATA, frame), (packets, len(out), err[-400:])
 finally:
     if proc.poll() is None:
         proc.kill()
