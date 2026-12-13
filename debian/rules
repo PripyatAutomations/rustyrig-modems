@@ -6,11 +6,26 @@ export DH_VERBOSE = 1
 WITH_SSTV ?= yes
 export WITH_SSTV
 
+# rrpk forwards package build profiles through DEB_BUILD_PROFILES. Keep
+# upstream default when no selection profiles are supplied.
+MODEM_CATALOG := ft8 ft4 wefax aprs multimon rtty hell mfsk navtex thor cw time sstv
+ifneq ($(filter pkg.rustyrig.modem.no-%,$(DEB_BUILD_PROFILES)),)
+RR_MODEM_WORKERS := $(foreach modem,$(MODEM_CATALOG),$(if $(filter pkg.rustyrig.modem.no-$(modem),$(DEB_BUILD_PROFILES)),,$(modem)))
+else
+RR_MODEM_WORKERS := $(MODEM_CATALOG)
+endif
+ifeq ($(filter sstv,$(RR_MODEM_WORKERS)),)
+WITH_SSTV := no
+endif
+export RR_MODEM_WORKERS
+# Experimental-TX profile intentionally grants no permission. Actual TX
+# remains unavailable unless runtime authorization + PTT echo gates pass.
+
 %:
 	dh $@
 
 override_dh_auto_build:
-	$(MAKE) all WITH_SSTV=$(WITH_SSTV)
+	$(MAKE) all WITH_SSTV=$(WITH_SSTV) RR_MODEM_WORKERS='$(RR_MODEM_WORKERS)'
 
 override_dh_auto_test:
 	:
@@ -19,4 +34,4 @@ override_dh_auto_clean:
 	$(MAKE) clean
 
 override_dh_auto_install:
-	$(MAKE) install WITH_SSTV=$(WITH_SSTV) DESTDIR=$(CURDIR)/debian/rustyrig-modems
+	$(MAKE) install WITH_SSTV=$(WITH_SSTV) RR_MODEM_WORKERS='$(RR_MODEM_WORKERS)' DESTDIR=$(CURDIR)/debian/rustyrig-modems
