@@ -1,0 +1,18 @@
+name: Native macOS modem workers
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  macos-native:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone C decoders without Python
+        run: make macos
+      - name: Install standalone C decoders
+        run: |
+          make macos-install PREFIX="$RUNNER_TEMP/rustyrig"
+          for worker in cw rtty hell mfsk navtex thor time wefax; do
+            test -x "$RUNNER_TEMP/rustyrig/libexec/rustyrig/modems/rrmodem-$worker"
+          done
