@@ -101,10 +101,13 @@ def feed_iq(fd, destination):
 
 
 def main():
-    if len(sys.argv) != 5:
-        sys.exit("usage: rrmodem-iq hfdl|vdl2 rate_hz center_hz channel_hz[,channel_hz]")
+    installed = os.path.basename(sys.argv[0])
+    protocol = installed.removeprefix("rrmodem-") if installed in ("rrmodem-hfdl","rrmodem-vdl2") else None
+    args = ([protocol] + sys.argv[1:]) if protocol else sys.argv[1:]
+    if len(args) != 4:
+        sys.exit("usage: rrmodem-hfdl|rrmodem-vdl2 rate_hz center_hz channel_hz[,channel_hz]")
     try:
-        command = command_for(*sys.argv[1:])
+        command = command_for(*args)
     except ValueError as exc:
         sys.exit("invalid IQ configuration: " + str(exc))
     executable = shutil.which(command[0])
@@ -116,7 +119,7 @@ def main():
     writer = threading.Thread(target=feed_iq, args=(6, proc.stdin), daemon=True)
     writer.start()
     try:
-        publish_lines(proc.stdout.fileno(), sys.argv[1])
+        publish_lines(proc.stdout.fileno(), args[0])
         writer.join(timeout=2)
         return proc.wait(timeout=3)
     finally:
