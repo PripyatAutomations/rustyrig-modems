@@ -138,16 +138,14 @@ rrmodem-multimon: multimon/rrmodem-multimon.c
 	@echo "[compile] $@ <= $<"
 	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" -lm $(LDLIBS)
 
-# FMlink is optional and never fetched while building. RX needs upstream's
-# MIT-licensed Python modules, NumPy and SciPy at *runtime*.
-# IQ workers use a distinct FD6 complex-sample route. No audio resampling.
-rrmodem-hfdl: iq/rrmodem-iq.py
-	cp "$<" "$@"
-	chmod 0755 "$@"
+# IQ workers use a distinct FD6 complex-sample route. No audio resampling
+# or Python in the runtime/build; the external demods remain opt-in.
+rrmodem-hfdl rrmodem-vdl2: iq/rrmodem-iq.c
+	@echo "[compile] $@ <= $< (native C, external IQ decoder)"
+	$(if $(filter 1,$(V)),,@)$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu11 $(LDFLAGS) -o "$@" "$<" $(LDLIBS)
 
-rrmodem-vdl2: iq/rrmodem-iq.py
-	cp "$<" "$@"
-	chmod 0755 "$@"
+# FMlink still depends on optional upstream Python DSP. Not installed by
+# default; a native FMlink DSP interface is separate follow-up work.
 
 rrmodem-acars: acars/rrmodem-acars.c
 	@echo "[compile] $@ <= $< (native C, external acarsdec)"
